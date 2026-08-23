@@ -74,7 +74,41 @@ const PRODUCT_QUERY = `#graphql
   }
 `;
 
+// Local fixture: lets the pages render without a Storefront token (for local
+// design work / screenshots). Never active in production — gated on SB_MOCK=1.
+// Values mirror the real product fetched from the live store.
+function mockProduct(handle: string): Product | null {
+  if (handle !== 'the-christmas-ornament') return null;
+  const img = {
+    url: 'https://cdn.shopify.com/s/files/1/0735/3558/6369/files/ba8ad81c-0ed0-4e53-a199-87d26ba788f6_fine.jpg?v=1786681838',
+    altText: 'the christmas ornament — a dog portrait in line art on a ceramic disc',
+    width: 1200,
+    height: 1200,
+  };
+  return {
+    id: 'gid://shopify/Product/8036905320513',
+    title: 'the christmas ornament',
+    handle,
+    descriptionHtml:
+      '<p>your dog. on the tree. forever. upload one good photo and we turn your best mate into a hand-finished ceramic ornament — a clean line-art portrait, no clip-art antlers, no baby talk.</p><p>made to order, so it takes a little longer than a stocking filler. worth it.</p>',
+    featuredImage: img,
+    images: { nodes: [img] },
+    priceRange: { minVariantPrice: { amount: '243.0', currencyCode: 'HKD' } },
+    variants: {
+      nodes: [
+        {
+          id: 'gid://shopify/ProductVariant/44396618383425',
+          title: 'Default Title',
+          availableForSale: true,
+          price: { amount: '243.0', currencyCode: 'HKD' },
+        },
+      ],
+    },
+  };
+}
+
 export async function getProductByHandle(handle: string): Promise<Product | null> {
+  if (process.env.SB_MOCK === '1') return mockProduct(handle);
   const { data, errors } = await getClient().request<{ product: Product | null }>(
     PRODUCT_QUERY,
     { variables: { handle } },

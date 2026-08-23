@@ -1,14 +1,12 @@
 import { getProductByHandle } from '@/lib/shopify';
 import { Personalizer } from './Personalizer';
-import { CartPanel } from '@/components/CartPanel';
 
-// Commerce data is per-request, never build-time cached.
 export const dynamic = 'force-dynamic';
 
 const HANDLE = 'the-christmas-ornament';
 
 export default async function OrnamentPage() {
-  let product;
+  let product = null;
   let fetchError: string | null = null;
   try {
     product = await getProductByHandle(HANDLE);
@@ -16,71 +14,91 @@ export default async function OrnamentPage() {
     fetchError = e instanceof Error ? e.message : 'unknown error';
   }
 
-  if (fetchError) {
+  if (fetchError || !product) {
     return (
-      <Shell>
-        <h1 className="display" style={{ fontSize: 32 }}>couldn’t load the product</h1>
-        <p className="err">{fetchError}</p>
-        <p>Check that <code>SHOPIFY_STOREFRONT_API_TOKEN</code> is set for this deployment.</p>
-      </Shell>
-    );
-  }
-
-  if (!product) {
-    return (
-      <Shell>
-        <h1 className="display" style={{ fontSize: 32 }}>product not found</h1>
-        <p>
-          The API returned nothing for <code>{HANDLE}</code> — usually this means the product
-          isn’t published to the sales channel this Storefront token reads.
+      <main className="wrap section">
+        <h1 className="display" style={{ fontSize: 32 }}>
+          {fetchError ? 'couldn’t load the product' : 'product not found'}
+        </h1>
+        <p className="msg-err">{fetchError ?? `nothing published for ${HANDLE}.`}</p>
+        <p style={{ color: 'var(--text-muted)' }}>
+          Set <code>SHOPIFY_STOREFRONT_API_TOKEN</code>, or run locally with{' '}
+          <code>SB_MOCK=1</code>.
         </p>
-      </Shell>
+      </main>
     );
   }
 
   const variant = product.variants.nodes[0];
+  const img = product.featuredImage;
 
   return (
-    <Shell>
-      <p style={{ marginBottom: 8 }}>
-        <a href="/">← the house of scruffyboy</a>
-      </p>
-      <h1 className="display" style={{ fontSize: 'clamp(34px, 6vw, 56px)', margin: '6px 0 20px' }}>
-        {product.title}
-      </h1>
+    <main>
+      <section className="wrap section" style={{ paddingBottom: 'clamp(32px,5vw,56px)' }}>
+        <div className="pdp">
+          <div className="gallery">
+            <div className="main">
+              {img && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={img.url} alt={img.altText ?? product.title} />
+              )}
+            </div>
+          </div>
 
-      <div style={{ display: 'grid', gap: 28, gridTemplateColumns: 'minmax(0,320px) minmax(0,1fr)' }}>
-        <div>
-          {product.featuredImage ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
-              src={product.featuredImage.url}
-              alt={product.featuredImage.altText ?? product.title}
-              style={{ width: '100%', borderRadius: 8, border: '1px solid var(--hairline)' }}
+          <div>
+            <div className="eyebrow eyebrow-row">the custom shop · made to order</div>
+            <h1 className="display">{product.title}</h1>
+            <Personalizer
+              variantId={variant.id}
+              price={variant.price}
+              availableForSale={variant.availableForSale}
             />
-          ) : null}
-        </div>
 
-        <div>
-          <Personalizer
-            variantId={variant.id}
-            price={variant.price}
-            availableForSale={variant.availableForSale}
-          />
-          <div
-            className="panel"
-            style={{ marginTop: 22, background: 'transparent', border: 0, padding: 0 }}
-            dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
-          />
-        </div>
-      </div>
+            <div className="prose" style={{ marginTop: 24 }} dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />
 
-      <hr style={{ margin: '36px 0', border: 0, borderTop: '1px solid var(--hairline)' }} />
-      <CartPanel />
-    </Shell>
+            <div className="trust">
+              <div>
+                <div className="k">made to order</div>
+                <div className="v">printed and finished once you order. worth the wait.</div>
+              </div>
+              <div>
+                <div className="k">ships worldwide</div>
+                <div className="v">tracked. hong kong first, then everywhere.</div>
+              </div>
+              <div>
+                <div className="k">one good photo</div>
+                <div className="v">we turn it into clean line art. no clip-art antlers.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="band">
+        <div className="wrap section">
+          <div className="eyebrow eyebrow-row">how it’s made</div>
+          <h2 className="display" style={{ fontSize: 'var(--text-h1)' }}>
+            your dog, on the tree, forever.
+          </h2>
+          <div className="steps">
+            <div>
+              <div className="n">01</div>
+              <h3>send one photo</h3>
+              <p>Any good photo of your dog. Front-on, decent light. We do the rest.</p>
+            </div>
+            <div>
+              <div className="n">02</div>
+              <h3>we draw it</h3>
+              <p>A clean line-art portrait, hand-checked. No filters, no baby talk.</p>
+            </div>
+            <div>
+              <div className="n">03</div>
+              <h3>on your tree</h3>
+              <p>Printed on a ceramic disc, finished, boxed, and sent to your door.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   );
-}
-
-function Shell({ children }: { children: React.ReactNode }) {
-  return <main style={{ maxWidth: 960, margin: '0 auto', padding: '32px 24px 80px' }}>{children}</main>;
 }

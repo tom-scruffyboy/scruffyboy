@@ -3,6 +3,7 @@
 import { ShopifyProvider, CartProvider } from '@shopify/hydrogen-react';
 import type { ReactNode } from 'react';
 import type { PublicShopifyConfig } from './config';
+import { CartUIProvider } from './cart-ui';
 
 // hydrogen-react provides the cart engine (create/add/update/remove +
 // checkoutUrl) and money formatting. We only supply config + the buyer's
@@ -22,7 +23,9 @@ export function Providers({
       countryIsoCode="HK"
       languageIsoCode="EN"
     >
-      <CartProvider>{children}</CartProvider>
+      <CartProvider>
+        <CartUIProvider>{children}</CartUIProvider>
+      </CartProvider>
     </ShopifyProvider>
   );
 }
