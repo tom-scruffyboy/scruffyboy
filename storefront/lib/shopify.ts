@@ -26,6 +26,7 @@ export type Product = {
   descriptionHtml: string;
   featuredImage: Image | null;
   images: { nodes: Image[] };
+  media: { nodes: Array<{ image: Image | null }> };
   priceRange: { minVariantPrice: Money };
   variants: { nodes: Variant[] };
 };
@@ -60,7 +61,12 @@ const PRODUCT_QUERY = `#graphql
       handle
       descriptionHtml
       featuredImage { url altText width height }
-      images(first: 8) { nodes { url altText width height } }
+      images(first: 10) { nodes { url altText width height } }
+      media(first: 10) {
+        nodes {
+          ... on MediaImage { image { url altText width height } }
+        }
+      }
       priceRange { minVariantPrice { amount currencyCode } }
       variants(first: 1) {
         nodes {
@@ -93,6 +99,13 @@ function mockProduct(handle: string): Product | null {
       '<p>your dog. on the tree. forever. upload one good photo and we turn your best mate into a hand-finished ceramic ornament — a clean line-art portrait, no clip-art antlers, no baby talk.</p><p>made to order, so it takes a little longer than a stocking filler. worth it.</p>',
     featuredImage: img,
     images: { nodes: [img] },
+    media: {
+      nodes: [
+        { image: img },
+        { image: { ...img, altText: 'the ornament — detail' } },
+        { image: { ...img, altText: 'the ornament — boxed' } },
+      ],
+    },
     priceRange: { minVariantPrice: { amount: '243.0', currencyCode: 'HKD' } },
     variants: {
       nodes: [

@@ -6,11 +6,19 @@ import { publicShopifyConfig } from './config';
 import { Header } from '@/components/Header';
 import { CartDrawer } from '@/components/CartDrawer';
 
-export const metadata: Metadata = {
-  title: 'scruffyboy — the custom shop',
-  description: 'the house of scruffyboy. the christmas ornament, made from your dog.',
-  robots: { index: false, follow: false }, // preview only until launch
-};
+// noindex stays ON while STOREFRONT_PREVIEW=1 (or any non-production build), so
+// preview deploys and local dev never get indexed. To go public, remove the
+// STOREFRONT_PREVIEW env var on the production deployment — then pages become
+// indexable for ads + social previews.
+export function generateMetadata(): Metadata {
+  const noindex =
+    process.env.STOREFRONT_PREVIEW === '1' || process.env.NODE_ENV !== 'production';
+  return {
+    title: 'scruffyboy — the custom shop',
+    description: 'the house of scruffyboy. the christmas ornament, made from your dog.',
+    robots: noindex ? { index: false, follow: false } : { index: true, follow: true },
+  };
+}
 
 function Footer() {
   return (

@@ -1,5 +1,6 @@
-import { getProductByHandle } from '@/lib/shopify';
+import { getProductByHandle, type Image } from '@/lib/shopify';
 import { Personalizer } from './Personalizer';
+import { Gallery } from '@/components/Gallery';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,20 +31,25 @@ export default async function OrnamentPage() {
   }
 
   const variant = product.variants.nodes[0];
-  const img = product.featuredImage;
+
+  // Prefer product.media (all 5 images); fall back to images, then featured.
+  const fromMedia = (product.media?.nodes ?? [])
+    .map((n) => n.image)
+    .filter((im): im is Image => Boolean(im));
+  const gallery: Image[] =
+    fromMedia.length > 0
+      ? fromMedia
+      : product.images?.nodes?.length
+        ? product.images.nodes
+        : product.featuredImage
+          ? [product.featuredImage]
+          : [];
 
   return (
     <main>
       <section className="wrap section" style={{ paddingBottom: 'clamp(32px,5vw,56px)' }}>
         <div className="pdp">
-          <div className="gallery">
-            <div className="main">
-              {img && (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={img.url} alt={img.altText ?? product.title} />
-              )}
-            </div>
-          </div>
+          <Gallery images={gallery} title={product.title} />
 
           <div>
             <div className="eyebrow eyebrow-row">the custom shop · made to order</div>
